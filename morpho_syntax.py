@@ -206,11 +206,11 @@ def run_meg_experiment():
     if not dlg.OK:
         core.quit()
 
-    participant_name   = str(info['Participant ID']).strip()
-    fullscr            = bool(info['Fullscreen'])
-    send_triggers      = bool(info['Send triggers?'])
-    simulate_responses = bool(info['Auto respond?'])
-    use_frame_rate     = bool(info['Frame rate?'])
+    participant_name   = info['Participant ID'].strip()
+    fullscr            = info['Fullscreen']
+    send_triggers      = info['Send triggers?']
+    simulate_responses = info['Auto respond?']
+    use_frame_rate     = info['Frame rate?']
 
     try:
         start_block = max(1, int(info['Start from block']))
@@ -356,7 +356,7 @@ def run_meg_experiment():
         rt0 = time.time()
 
         if simulate_responses:
-            answer = str(random.choice(['1', '2']))
+            answer = random.choice(['1', '2'])
             core.wait(random.uniform(0.3, 0.6))
             end_time = time.time()
         else:
