@@ -19,20 +19,20 @@ Based on the PsychoPy unknown_words.py experiment structure and StimTracker port
   Lexicality Conditions (3):
     9.  word                       (e.g., 'chair',  5 chars)       -> [ch165]
     10. pseudoword                 (e.g., 'charp',  5 chars)       -> [ch166]
-    11. consonant string           (e.g., 'ftgpm',  5 chars)       -> [ch165, ch166]
+    11. consonant string           (e.g., 'ftgpm',  5 chars)       -> [ch164]
 
   SSELocalizer Conditions (2):
-    12. phrase-loc                 (e.g., 'kittens meow', 12 chars)-> [ch160, ch164]
-    13. list-loc                   (e.g., 'kittens dogs', 12 chars)-> [ch164]
+    12. phrase-loc                 (e.g., 'kittens meow', 12 chars)-> [ch160, ch162]
+    13. list-loc                   (e.g., 'kittens dogs', 12 chars)-> [ch161, ch162]
 
 Trigger Lines (Cedrus StimTracker Channels 160-166):
-  • ch160 (bit 0, 0x01): Phrase trigger line
-  • ch161 (bit 1, 0x02): Spacing trigger line (active for Spaced conditions)
-  • ch162 (bit 2, 0x04): Composition trigger line (active for Comp)
+  • ch160 (bit 0, 0x01): Phrase trigger line (active for Phrase & Phrase-Loc)
+  • ch161 (bit 1, 0x02): Spacing trigger line (active for Space / Spaced & List-Loc)
+  • ch162 (bit 2, 0x04): Composition trigger line (active for Comp & Localizers)
   • ch163 (bit 3, 0x08): Critical baseline marker line (and Match trigger at S2)
-  • ch164 (bit 4, 0x10): SSELocalizer marker line      (and Mismatch trigger at S2)
-  • ch165 (bit 5, 0x20): Lexicality Word line
-  • ch166 (bit 6, 0x40): Lexicality Pseudoword line
+  • ch164 (bit 4, 0x10): Lexicality Consonant String line (exclusive single-channel)
+  • ch165 (bit 5, 0x20): Lexicality Word line (exclusive single-channel)
+  • ch166 (bit 6, 0x40): Lexicality Pseudoword line (exclusive single-channel)
 """
 
 import os
@@ -74,22 +74,24 @@ condition_trigger_map = {
     'list_compound_space':      ['ch161', 'ch163'],
     'list_compound_nospace':    ['ch163'],
 
-    # 3 Lexicality conditions
+    # 3 Lexicality conditions (each has an exclusive single-channel trigger)
     'word':                     ['ch165'],
     'pseudoword':               ['ch166'],
-    'consonant_string':         ['ch165', 'ch166'],
+    'consonant_string':         ['ch164'],
 
-    # 2 SSELocalizer conditions
-    'phrase-loc':               ['ch160', 'ch164'],
-    'list-loc':                 ['ch164'],
+    # 2 SSELocalizer conditions (combinations of factorial channels)
+    'phrase-loc':               ['ch160', 'ch162'],
+    'list-loc':                 ['ch161', 'ch162'],
 }
 
 # Stimulus 2 onset trigger map: encodes Match vs Mismatch
+# Reassigned Mismatch to ['ch160', 'ch161'] (mask 3) so that ch164 is not pulsed during S2,
+# keeping ch164, ch165, and ch166 100% exclusive to the three lexicality conditions.
 match_trigger_map = {
-    'Match':    'ch163',   # SAME (Match)
-    'Mismatch': 'ch164',   # DIFFERENT (Mismatch)
+    'Match':    'ch163',             # SAME (Match)
+    'Mismatch': ['ch160', 'ch161'],  # DIFFERENT (Mismatch)
     0:          'ch163',
-    1:          'ch164',
+    1:          ['ch160', 'ch161'],
 }
 
 

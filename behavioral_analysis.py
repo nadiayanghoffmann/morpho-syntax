@@ -19,18 +19,18 @@ Critical Conditions (2×2×2 factorial: Comp/List × Phrase/Compound × Space/No
   8. List × Compound × Nospace → [ch163]
 
 Localizer Conditions:
-  9.  SSELocalizer × Phrase-Loc → [ch160, ch164]
-  10. SSELocalizer × List-Loc   → [ch164]
+  9.  SSELocalizer × Phrase-Loc → [ch160, ch162]
+  10. SSELocalizer × List-Loc   → [ch161, ch162]
   11. Lexicality   × Word       → [ch165]
   12. Lexicality   × Pseudoword → [ch166]
-  13. Lexicality   × ConsonantString → [ch165, ch166]
+  13. Lexicality   × ConsonantString → [ch164]
 
 Trigger Lines:
-  • ch160: Phrase trigger line (active for Phrase conditions)
-  • ch161: Space trigger line  (active for Spaced conditions)
-  • ch162: Comp trigger line   (active for Composition conditions)
+  • ch160: Phrase trigger line (active for Phrase conditions & Phrase-Loc)
+  • ch161: Space trigger line  (active for Spaced conditions & List-Loc)
+  • ch162: Comp trigger line   (active for Composition conditions & Localizers)
   • ch163: Critical baseline marker line
-  • ch164: SSELocalizer marker line
+  • ch164: Lexicality Consonant String line
   • ch165: Lexicality Word line
   • ch166: Lexicality Pseudoword line
 
@@ -106,11 +106,11 @@ COND_LABELS_12 = {
     "List_Phrase_Nospace":   "List Phrase NoSp\n[160,163]",
     "List_Compound_Space":   "List Comp Sp\n[161,163]",
     "List_Compound_Nospace": "List Comp NoSp\n[163]",
-    "SSELoc_Phrase":         "SSELoc Phrase\n[160,164]",
-    "SSELoc_List":           "SSELoc List\n[164]",
+    "SSELoc_Phrase":         "SSELoc Phrase\n[160,162]",
+    "SSELoc_List":           "SSELoc List\n[161,162]",
     "Lex_Word":              "Lex Word\n[165]",
     "Lex_Pseudoword":        "Lex Pseudo\n[166]",
-    "Lex_ConsonantString":   "Lex Consonant\n[165,166]",
+    "Lex_ConsonantString":   "Lex Consonant\n[164]",
 }
 
 COND_COLORS = {

@@ -193,10 +193,10 @@ Every condition has **50 trials**, 13 × 50 = **650**. Within each condition, "s
 Each condition is marked in the MEG recording by a combination of **7 trigger lines**, `ch160`–`ch166`. For the critical conditions, the lines map directly onto the factors:
 
 - `ch160` on = **Phrase** (also used for the phrase localizer)
-- `ch161` on = **Space**
-- `ch162` on = **Comp**
+- `ch161` on = **Space** (also used for the list localizer)
+- `ch162` on = **Comp** (also used for localizers)
 - `ch163` on = **"this is a critical trial"** (always on for conditions 1–8)
-- `ch164` = SSE localizer, `ch165` = Word, `ch166` = Pseudoword. Consonant strings use `ch165` + `ch166` together.
+- `ch164` = Consonant string, `ch165` = Word, `ch166` = Pseudoword (each has an exclusive single-channel line for instant averaging in Megalab).
 
 Each line is one bit of a number, so a combination is a single number (the **mask**): `ch160`=1, `ch161`=2, `ch162`=4, `ch163`=8, `ch164`=16, `ch165`=32, `ch166`=64.
 
@@ -210,13 +210,13 @@ Each line is one bit of a number, so a combination is a single number (the **mas
 | 6 | List Phrase Nospace | 160 163 | 1+8 = **9** |
 | 7 | List Compound Space | 161 163 | 2+8 = **10** |
 | 8 | List Compound Nospace | 163 | **8** |
-| 9 | SSE Phrase-Loc | 160 164 | 1+16 = **17** |
-| 10 | SSE List-Loc | 164 | **16** |
+| 9 | SSE Phrase-Loc | 160 162 | 1+4 = **5** |
+| 10 | SSE List-Loc | 161 162 | 2+4 = **6** |
 | 11 | Word | 165 | **32** |
 | 12 | Pseudoword | 166 | **64** |
-| 13 | Consonant string | 165 166 | 32+64 = **96** |
+| 13 | Consonant string | 164 | **16** |
 
-These are sent at the onset of **Stimulus 1**. At the onset of **Stimulus 2**, a second trigger says whether it's a "same" (`ch163`, mask 8) or "different" (`ch164`, mask 16) trial. Those two codes are the same numbers as conditions 8 and 10 (see [Known issues](#13-known-issues-and-open-questions)).
+These are sent at the onset of **Stimulus 1**. At the onset of **Stimulus 2**, a second trigger says whether it's a "same" (`ch163`, mask 8) or "different" (`ch160` + `ch161`, mask 3) trial. Because Stimulus 2 avoids lines 164–166, the three lexicality channels remain 100% exclusive across all recording events.
 
 ## 7. The stimulus file: `data/stimuli_nouns.csv`
 
@@ -274,7 +274,7 @@ The file reads top to bottom like this:
 1. **Docstring** ([lines 1–36](morpho_syntax.py#L1-L36)): the 13 conditions and trigger lines, as in [section 6](#6-the-experimental-design-13-conditions).
 2. **Imports** ([lines 38–56](morpho_syntax.py#L38-L56)): PsychoPy is imported inside `try/except`, so the file can at least be opened without it. `sendTrigger` and `channels_to_mask` come from [`port_open_send.py`](port_open_send.py).
 3. **`condition_trigger_map`** ([line 66](morpho_syntax.py#L66)): condition name → trigger lines. This is **the map actually used** when sending Stimulus-1 triggers. It duplicates `TRIGGER_MAP_12` in `port_open_send.py`; the dry run checks that the two agree.
-4. **`match_trigger_map`** ([line 88](morpho_syntax.py#L88)): `Match` → `ch163`, `Mismatch` → `ch164`, for the Stimulus-2 trigger.
+4. **`match_trigger_map`** ([line 88](morpho_syntax.py#L88)): `Match` → `ch163`, `Mismatch` → `['ch160', 'ch161']`, for the Stimulus-2 trigger. Avoids lines 164–166 to preserve clean single-channel averaging for lexicality.
 5. **`get_trial_condition_key(row)`** ([line 96](morpho_syntax.py#L96)): turns a CSV row's `TestControl`/`StrucLevel`/`Spacing` into a lowercase key like `comp_phrase_space` or `consonant_string`.
 6. **`get_trial_trigger_channel(trial)`** ([line 120](morpho_syntax.py#L120)): looks up a trial's trigger lines. Unknown conditions fall back to `['ch163']`.
 7. **Paths and defaults** ([lines 128–142](morpho_syntax.py#L128-L142)): `ROOT` is the script's folder; `logs/` and `data/stimuli_nouns.csv` sit under it. The default flags are overwritten by the dialog.
@@ -499,7 +499,7 @@ Ordered roughly by how much they could hurt:
 1. **Resuming overwrites the log.** After a crash, restarting at block *k* writes blocks *k…5* to the same file, so blocks 1…*k*−1 are lost. **Workaround:** rename the log file before resuming. **Fix:** load the existing log on resume, or write each block to its own file.
 2. **Quitting mid-block loses that block.** The log is only saved at the end of each block, and Escape (`save_and_quit`) doesn't save. Up to 130 trials can be lost.
 3. **The analysis invents data when there are no logs** ([10.2](#102-where-the-data-comes-from-and-the-simulation-trap)). Easy to mistake for real results.
-4. **Stimulus-2 trigger codes clash with Stimulus-1 codes.** "Same" (`ch163` = 8) equals condition 8 (List Compound Nospace), and "different" (`ch164` = 16) equals condition 10 (SSE List-Loc). The MEG analysis can only tell them apart by their order within a trial. All 7 lines are already used for condition codes, so solving this needs a decision from the lab, e.g. other channels, or no Stimulus-2 trigger.
+4. **Stimulus-2 trigger codes:** "Same" uses `ch163` (mask 8), while "different" uses `ch160` + `ch161` (mask 3). These avoid lines 164–166 so that the lexicality channels (`ch164`, `ch165`, `ch166`) remain exclusive across the whole experiment for online Megalab averaging.
 5. **Statistics treat trials as independent** ([10.5](#105-statistical-caveats)). Use per-participant or mixed-effects analyses before drawing conclusions.
 6. **Practice uses real stimuli.** *"sells books"*, *"book seller"*, *"kittens meow"* and *"chair"* are also experimental items. Participants will have seen them before the main run.
 7. **RT is measured from Stimulus-2 offset**, and the 2-s response window starts then too. Make sure that's intended, and say so in any write-up.
