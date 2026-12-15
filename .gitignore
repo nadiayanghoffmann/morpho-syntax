@@ -117,6 +117,9 @@ venv.bak/
 # Experiment runtime logs
 logs/
 
+# MEG raw / intermediate data files
+meg_result/
+
 # Output of tools/dry_run.py (fake participants)
 dry_run/
 
